@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="HyperbolicPoincare is an offline Poincare disk tessellation, Mobius isometry, and Escher Circle-Limit vector art studio for InnovArt 2027.">
+  <title>HyperbolicPoincare</title>
+  <link rel="icon" href="assets/icon-192.png" type="image/png">
+  <link rel="stylesheet" href="styles.css?v=1">
+  <script defer src="src/hyperbolicpoincare_engine.js?v=1"></script>
+  <script defer src="src/app.js?v=1"></script>
+</head>
+<body>
+  <a class="skip-link" href="#diskCanvas">Skip to the tessellation canvas</a>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand-block">
+        <img src="assets/icon-192.png" width="46" height="46" alt="" aria-hidden="true">
+        <h1>HyperbolicPoincare</h1>
+      </div>
+      <div class="header-actions">
+        <span class="offline-pill" id="offlineState">Local engine</span>
+        <button class="quiet-button" id="themeToggle" type="button" aria-pressed="true">Light theme</button>
+      </div>
+    </header>
+
+    <main class="studio-layout">
+      <section class="stage-panel" aria-labelledby="artworkTitle">
+        <div class="stage-heading-row">
+          <h2 id="artworkTitle">{7, 3} Heptagonal Honeycomb</h2>
+          <div class="state-badges" aria-label="Current tessellation state">
+            <span id="tileBadge">0 tiles</span>
+            <span id="areaBadge">area 0</span>
+          </div>
+        </div>
+
+        <div class="canvas-frame">
+          <canvas id="diskCanvas" tabindex="0" aria-label="Interactive Poincare disk tessellation. Drag or use W A S D keys to pan hyperbolically, use arrow keys to rotate, comma and period to inspect tiles, and Home to reset the view."></canvas>
+          <div class="canvas-help" id="canvasHelp">Drag or use W A S D to pan. Hover, tap, comma, or period inspects tiles. Arrows rotate.</div>
+        </div>
+
+        <div class="transport-panel" aria-label="View controls">
+          <button class="primary-button" id="resetView" type="button">Reset view</button>
+          <label class="range-control rotation-control" for="rotationSlider">
+            <span>Rotation</span>
+            <output id="rotationOut" for="rotationSlider">0.000 rad</output>
+          </label>
+          <input id="rotationSlider" type="range" min="-314" max="314" step="1" value="0">
+          <div class="pan-readout" aria-label="Mobius pan parameter">
+            <span>Pan a</span>
+            <strong id="panReadout">0 + 0i</strong>
+          </div>
+        </div>
+
+        <div class="metrics-grid" aria-label="Live tile inspector and exact measurements">
+          <article class="metric-card">
+            <span>Inspector tile</span>
+            <strong id="metricTile">center tile</strong>
+          </article>
+          <article class="metric-card">
+            <span>Parity</span>
+            <strong id="metricParity">even</strong>
+          </article>
+          <article class="metric-card">
+            <span>Generation</span>
+            <strong id="metricDepth">0</strong>
+          </article>
+          <article class="metric-card">
+            <span>Centroid rho</span>
+            <strong id="metricRho">0</strong>
+          </article>
+          <article class="metric-card">
+            <span>Side length</span>
+            <strong id="metricSide">0</strong>
+          </article>
+          <article class="metric-card">
+            <span>Gauss-Bonnet area</span>
+            <strong id="metricArea">0</strong>
+          </article>
+        </div>
+      </section>
+
+      <aside class="control-panel" aria-label="Studio controls">
+        <section class="control-section" aria-labelledby="presetHeading">
+          <h2 id="presetHeading">Tessellation</h2>
+          <label class="field-label" for="presetSelect">Curated preset</label>
+          <select id="presetSelect"></select>
+
+          <div class="stepper-grid">
+            <div class="stepper-field">
+              <label class="field-label" for="pInput">Polygon sides p</label>
+              <div class="stepper-row">
+                <button type="button" class="stepper-button" data-step-target="pInput" data-step="-1" aria-label="Decrease p">-</button>
+                <input id="pInput" type="number" min="3" max="24" step="1" value="7" inputmode="numeric" aria-describedby="constraintNote">
+                <button type="button" class="stepper-button" data-step-target="pInput" data-step="1" aria-label="Increase p">+</button>
+              </div>
+            </div>
+            <div class="stepper-field">
+              <label class="field-label" for="qInput">Vertex order q</label>
+              <div class="stepper-row">
+                <button type="button" class="stepper-button" data-step-target="qInput" data-step="-1" aria-label="Decrease q">-</button>
+                <input id="qInput" type="number" min="3" max="24" step="1" value="3" inputmode="numeric" aria-describedby="constraintNote">
+                <button type="button" class="stepper-button" data-step-target="qInput" data-step="1" aria-label="Increase q">+</button>
+              </div>
+            </div>
+          </div>
+          <p class="constraint-note" id="constraintNote">(p - 2)(q - 2) must be greater than 4.</p>
+
+          <label class="range-control" for="depthInput">
+            <span>Reflection depth</span>
+            <output id="depthOut" for="depthInput">3</output>
+          </label>
+          <input id="depthInput" type="range" min="0" max="5" step="1" value="3">
+
+          <label class="range-control" for="tileCapInput">
+            <span>Tile cap</span>
+            <output id="tileCapOut" for="tileCapInput">220</output>
+          </label>
+          <input id="tileCapInput" type="range" min="20" max="400" step="10" value="220">
+        </section>
+
+        <section class="control-section" aria-labelledby="styleHeading">
+          <h2 id="styleHeading">Vector style</h2>
+          <label class="field-label" for="paletteSelect">Palette</label>
+          <select id="paletteSelect"></select>
+
+          <label class="field-label" for="colorModeSelect">Color logic</label>
+          <select id="colorModeSelect">
+            <option value="parity">Reflection parity</option>
+            <option value="depth">Generation depth</option>
+            <option value="monochrome">Print monochrome</option>
+          </select>
+
+          <label class="check-row" for="showDual">
+            <input id="showDual" type="checkbox">
+            <span>Show dual {q, p} geodesic web</span>
+          </label>
+          <label class="check-row" for="showCoxeter">
+            <input id="showCoxeter" type="checkbox">
+            <span>Show Coxeter triangle subdivision</span>
+          </label>
+        </section>
+
+        <section class="control-section" aria-labelledby="exportsHeading">
+          <h2 id="exportsHeading">Local exports</h2>
+          <div class="export-grid">
+            <button type="button" id="exportSvg">SVG vector</button>
+            <button type="button" id="exportCsv">CSV tables</button>
+            <button type="button" id="exportMarkdown">Markdown brief</button>
+            <button type="button" id="exportJson">JSON workspace</button>
+            <button type="button" id="importJson">Import JSON</button>
+            <button type="button" id="printStudio">Print studio</button>
+          </div>
+          <input id="importFile" type="file" accept="application/json,.json" hidden>
+        </section>
+
+        <section class="control-section status-section" aria-labelledby="statusHeading">
+          <h2 id="statusHeading">Studio status</h2>
+          <p id="statusMessage" role="status" aria-live="polite">Ready.</p>
+        </section>
+      </aside>
+
+      <section class="telemetry-panel" aria-labelledby="telemetryHeading">
+        <div class="stage-heading-row">
+          <h2 id="telemetryHeading">Hyperbolic growth and metric telemetry</h2>
+          <div class="legend-row" aria-label="Chart legend">
+            <span><i class="legend-swatch swatch-count"></i>Ring count</span>
+            <span><i class="legend-swatch swatch-euclidean"></i>Euclidean area</span>
+            <span><i class="legend-swatch swatch-hyperbolic"></i>Hyperbolic area</span>
+          </div>
+        </div>
+        <canvas id="telemetryCanvas" tabindex="0" aria-label="Telemetry chart showing exponential tile growth by reflection ring, Euclidean area decay toward the boundary, constant hyperbolic area, and Gauss-Bonnet angle defect."></canvas>
+      </section>
+    </main>
+  </div>
+  <noscript>HyperbolicPoincare needs JavaScript because every tessellation, transform, validation, and export runs locally in the browser.</noscript>
+</body>
+</html>
