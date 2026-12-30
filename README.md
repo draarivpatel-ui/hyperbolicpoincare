@@ -61,3 +61,7 @@ The studio also computes exact regular side lengths, hyperbolic centroids, refle
 ## Privacy and networking
 
 The project has no runtime dependencies, no external fonts, no external scripts, no analytics, and no remote API. Exports are generated in memory and downloaded locally. Workspace autosave stays in browser `localStorage`.
+
+## AI assistance
+
+AI coding tools wrote most of the code and tests.
